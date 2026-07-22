@@ -1,0 +1,16 @@
+# PostgreSQL Version
+pg_version: "16"
+
+# Passwords - USE ANSIBLE VAULT IN PRODUCTION!
+# Encrypt this file: ansible-vault encrypt inventory/production/group_vars/all.yml
+# Run playbooks: ansible-playbook playbooks/site.yml --ask-vault-pass
+patroni_superuser_password: "admin_password"
+patroni_replication_password: "rep_password"
+patroni_rewind_password: "rewind_password"
+
+# Cluster Scope Name
+patroni_scope: "postgres-cluster"
+
+# Network setting (Assuming eth1 is the private LAN, change to match your servers)
+# We use this to determine which IP to bind to.
+private_interface: "ens160"

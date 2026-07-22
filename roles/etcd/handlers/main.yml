@@ -1,0 +1,4 @@
+- name: Restart Etcd
+  service:
+    name: etcd
+    state: restarted

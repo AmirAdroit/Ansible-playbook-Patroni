@@ -1,0 +1,95 @@
+---
+- name: Hard Reset of Patroni Cluster
+  hosts: all
+  become: true
+  tasks:
+    - name: Stop Services
+      service:
+        name: "{{ item }}"
+        state: stopped
+      loop:
+        - patroni
+        - etcd
+
+    - name: Wipe Etcd Data (Consensus Store)
+      file:
+        path: /var/lib/etcd
+        state: absent
+
+    - name: Stop HAProxy
+      service:
+        name: haproxy
+        state: stopped
+      ignore_errors: true
+
+    - name: Wipe PostgreSQL Data (Database)
+      file:
+        path: "/var/lib/postgresql/{{ pg_version }}/main"
+        state: absent
+
+    - name: Recreate Etcd Data Directory
+      file:
+        path: /var/lib/etcd
+        state: directory
+        owner: etcd
+        group: etcd
+        mode: '0700'
+
+    - name: Recreate Postgres Data Directory
+      file:
+        path: "/var/lib/postgresql/{{ pg_version }}/main"
+        state: directory
+        owner: postgres
+        group: postgres
+        mode: '0700'
+
+    - name: Start Etcd (Initialize New Cluster)
+      service:
+        name: etcd
+        state: started
+
+    - name: Wait for Etcd to be healthy
+      command: etcdctl endpoint health
+      environment:
+        ETCDCTL_API: "3"
+      register: etcd_health
+      until: etcd_health.rc == 0
+      retries: 10
+      delay: 5
+      ignore_errors: yes
+
+- name: Start First Node (Bootstrap Leader)
+  hosts: server1
+  become: true
+  tasks:
+    - name: Start Patroni on Leader
+      service:
+        name: patroni
+        state: started
+
+    - name: Wait for Leader Bootstrap (Check Patroni API)
+      ansible.builtin.uri:
+        url: "http://{{ hostvars[inventory_hostname]['ansible_' + private_interface]['ipv4']['address'] }}:8008/"
+        status_code: 200
+      register: _result
+      until: _result.status == 200
+      retries: 12
+      delay: 5
+      
+- name: Start Replicas
+  hosts: server2,server3
+  become: true
+  tasks:
+    - name: Start Patroni on Replicas
+      service:
+        name: patroni
+        state: started
+
+- name: Restart HAProxy
+  hosts: haproxy_nodes
+  become: true
+  tasks:
+    - name: Restart HAProxy
+      service:
+        name: haproxy
+        state: restarted

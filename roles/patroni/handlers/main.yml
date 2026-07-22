@@ -1,0 +1,8 @@
+- name: Reload Systemd
+  systemd:
+    daemon_reload: yes
+
+- name: Restart Patroni
+  service:
+    name: patroni
+    state: restarted

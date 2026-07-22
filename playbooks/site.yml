@@ -1,0 +1,30 @@
+---
+- name: Apply Common Configuration
+  hosts: all
+  become: true
+  roles:
+    - common
+
+- name: Deploy Etcd Cluster
+  hosts: etcd_cluster
+  become: true
+  roles:
+    - etcd
+
+- name: Install PostgreSQL Binaries
+  hosts: patroni_cluster
+  become: true
+  roles:
+    - postgresql_binaries
+
+- name: Deploy Patroni
+  hosts: patroni_cluster
+  become: true
+  roles:
+    - patroni
+
+- name: Deploy HAProxy
+  hosts: haproxy_nodes
+  become: true
+  roles:
+    - haproxy

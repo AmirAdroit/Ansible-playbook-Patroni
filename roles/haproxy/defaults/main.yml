@@ -1,0 +1,16 @@
+---
+# HAProxy Dashboard
+haproxy_stats_port: 7000
+haproxy_stats_uri: "/"
+
+# Database Ports exposed to the application
+haproxy_master_port: 5000
+haproxy_replica_port: 5001
+
+# Patroni API check
+patroni_api_port: 8008
+
+# Timeouts
+haproxy_timeout_connect: 5000
+haproxy_timeout_client: 50000
+haproxy_timeout_server: 50000

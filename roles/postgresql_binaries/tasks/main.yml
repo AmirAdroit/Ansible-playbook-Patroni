@@ -1,0 +1,35 @@
+---
+- name: Install PostgreSQL GPG Key
+  ansible.builtin.get_url:
+    url: "{{ pg_apt_key_url }}"
+    dest: /etc/apt/keyrings/postgresql.asc
+    mode: '0644'
+  tags: [postgresql, install]
+
+- name: Add PostgreSQL Repository
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/postgresql.asc] {{ pg_apt_repository }}"
+    state: present
+    filename: pgdg
+  tags: [postgresql, install]
+
+- name: Install PostgreSQL Binaries
+  ansible.builtin.apt:
+    name:
+      - "postgresql-{{ pg_version }}"
+      - "postgresql-client-{{ pg_version }}"
+    state: present
+    update_cache: true
+  register: apt_result
+  until: apt_result is success
+  retries: 5
+  delay: 10
+  tags: [postgresql, install]
+
+- name: Stop and Disable Default PostgreSQL Service
+  ansible.builtin.service:
+    name: "postgresql"
+    state: stopped
+    enabled: false
+  failed_when: false
+  tags: [postgresql, service]

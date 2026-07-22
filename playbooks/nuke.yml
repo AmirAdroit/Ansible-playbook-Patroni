@@ -1,0 +1,54 @@
+---
+- name: Nuclear Reset of Patroni/Etcd/HAProxy
+  hosts: all
+  become: true
+  tasks:
+    - name: Stop all services
+      systemd:
+        name: "{{ item }}"
+        state: stopped
+      loop:
+        - patroni
+        - etcd
+        - postgresql
+        - haproxy
+      ignore_errors: true
+
+    - name: Purge installed packages (Debian/Ubuntu only)
+      apt:
+        name:
+          - etcd
+          - patroni
+          - "postgresql-*"
+          - haproxy
+        state: absent
+        purge: true
+        autoremove: true
+
+    - name: Delete all configuration and data directories
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /var/lib/etcd
+        - /var/lib/postgresql
+        - /etc/etcd
+        - /etc/patroni
+        - /etc/postgresql
+        - /etc/haproxy
+        - /var/log/postgresql
+        - /var/log/patroni
+
+    - name: Remove postgres and etcd users
+      user:
+        name: "{{ item }}"
+        state: absent
+        remove: true
+      loop:
+        - postgres
+        - etcd
+      ignore_errors: true
+
+    - name: Reload systemd daemon
+      ansible.builtin.systemd:
+        daemon_reload: true

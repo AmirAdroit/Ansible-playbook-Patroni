@@ -1,0 +1,9 @@
+---
+# Default to PG 16 if not specified elsewhere
+pg_version: "16"
+
+# Signing Key
+pg_apt_key_url: "https://www.postgresql.org/media/keys/ACCC4CF8.asc"
+
+# Repository URL (without deb prefix - handled by apt_repository module)
+pg_apt_repository: "http://apt.postgresql.org/pub/repos/apt/ {{ ansible_distribution_release }}-pgdg main"

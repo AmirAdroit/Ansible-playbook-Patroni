@@ -1,0 +1,64 @@
+---
+- name: Install Patroni and Python dependencies
+  pip:
+    name:
+      - "patroni[etcd]"
+      - psycopg2
+    executable: pip3
+  tags: [patroni, install]
+
+- name: Create Configuration Directory
+  file:
+    path: /etc/patroni
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0750'
+  tags: [patroni, config]
+
+- name: Deploy Patroni Config
+  template:
+    src: patroni.yml.j2
+    dest: /etc/patroni/patroni.yml
+    owner: postgres
+    group: postgres
+    mode: '0640'
+  notify: Restart Patroni
+  tags: [patroni, config]
+
+- name: Deploy Patroni Bootstrap Script
+  template:
+    src: patroni-bootstrap.sh.j2
+    dest: /etc/patroni/patroni-bootstrap.sh
+    owner: postgres
+    group: postgres
+    mode: '0750'
+  tags: [patroni, config]
+
+- name: Deploy Patroni Systemd Service
+  template:
+    src: patroni.service.j2
+    dest: /etc/systemd/system/patroni.service
+  notify: Reload Systemd
+  tags: [patroni, config]
+
+- name: Ensure postgres home directory exists with correct permissions
+  ansible.builtin.file:
+    path: /var/lib/postgresql
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0750'
+  tags: [patroni, config]
+
+- name: Force systemd to reload after potential config changes
+  ansible.builtin.systemd:
+    daemon_reload: true
+  tags: [patroni, service]
+
+- name: Ensure Patroni is started
+  service:
+    name: patroni
+    state: started
+    enabled: yes
+  tags: [patroni, service]

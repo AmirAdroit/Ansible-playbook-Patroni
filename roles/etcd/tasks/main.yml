@@ -1,0 +1,30 @@
+---
+- name: Install Etcd
+  ansible.builtin.apt:
+    name: etcd
+    state: present
+  tags: [etcd, install]
+
+- name: Recreate Etcd data directory
+  ansible.builtin.file:
+    path: "{{ etcd_data_dir }}"
+    state: directory
+    owner: etcd
+    group: etcd
+    mode: '0700'
+  tags: [etcd, config]
+
+- name: Configure Etcd
+  ansible.builtin.template:
+    src: etcd.conf.j2
+    dest: /etc/default/etcd
+    mode: '0644'
+  notify: Restart Etcd
+  tags: [etcd, config]
+
+- name: Ensure Etcd is running
+  ansible.builtin.service:
+    name: etcd
+    state: started
+    enabled: true
+  tags: [etcd, service]

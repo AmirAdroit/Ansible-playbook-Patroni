@@ -1,0 +1,22 @@
+---
+# Service Ports
+patroni_rest_api_port: 8008
+postgres_port: 5432
+
+# Paths
+patroni_config_dir: "/etc/patroni"
+patroni_log_dir: "/var/log/patroni"
+pg_data_dir_base: "/var/lib/postgresql"
+pg_bin_dir_base: "/usr/lib/postgresql"
+
+# Failover / TTL Defaults
+patroni_ttl: 30
+patroni_loop_wait: 10
+patroni_retry_timeout: 10
+patroni_max_lag: 1048576
+
+# Postgres Parameters default list
+# These are safe defaults; specific tuning should happen in group_vars
+patroni_pg_wal_level: "replica"
+patroni_pg_max_wal_senders: 10
+patroni_pg_max_replication_slots: 10

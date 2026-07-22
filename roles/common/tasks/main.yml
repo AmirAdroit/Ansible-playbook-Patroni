@@ -1,0 +1,30 @@
+---
+- name: Update Apt Cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  tags: [common, packages]
+
+- name: Install Common Dependencies
+  apt:
+    name:
+      - python3-pip
+      - python3-dev
+      - libpq-dev
+      - curl
+      - gnupg2
+    state: present
+  tags: [common, packages]
+
+- name: Load softdog kernel module (Watchdog for Patroni)
+  modprobe:
+    name: softdog
+    state: present
+  tags: [common, watchdog]
+
+- name: Ensure softdog loads on boot
+  lineinfile:
+    path: /etc/modules
+    line: softdog
+    create: yes
+  tags: [common, watchdog]

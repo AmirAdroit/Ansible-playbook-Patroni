@@ -1,0 +1,16 @@
+# Ansible
+*.retry
+.vault_pass
+*.pyc
+__pycache__/
+
+# Editor
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
